@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="TutorFlow independent student enquiry and trial management concept demo.">
+  <title>TutorFlow — Enquiry & Trial Management</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand"><span class="logo">T</span><span><strong>TutorFlow</strong><small>Operations workspace</small></span></div>
+      <p class="nav-label">Workspace</p>
+      <nav class="nav" aria-label="Main navigation">
+        <button class="active" data-page="overview">▦ <span>Overview</span></button>
+        <button data-page="enquiries">✉ <span>Enquiries</span></button>
+        <button data-page="tutors">♙ <span>Tutor matching</span></button>
+        <button data-page="trials">▣ <span>Trial lessons</span></button>
+        <button data-page="followups">↻ <span>Follow-ups</span></button>
+      </nav>
+      <div class="side-bottom"><span class="demo-tag">● DEMO ENVIRONMENT</span><small>Independent concept prototype<br>Fictional sample data · v0.1</small></div>
+    </aside>
+    <main class="main">
+      <header class="topbar"><span>Workspace / <strong id="breadcrumb">Overview</strong></span><span>Independent demo</span></header>
+      <div class="content">
+        <div class="notice">Concept prototype only. All names and records are fictional. Not connected to Grow Up Tutoring or any real student records. Do not enter personal information.</div>
+        <section class="page active" id="overview">
+          <div class="pagehead"><div><span class="eyebrow">Operations snapshot</span><h1>Overview</h1><p>A simple view of enquiries, tutor matches and trial lessons.</p></div><button class="primary" data-open-form>＋ New enquiry</button></div>
+          <div class="stats" id="stats"></div>
+          <div class="columns">
+            <article class="panel"><h2>Recent enquiries</h2><div class="table-wrap"><table><thead><tr><th>Family</th><th>Subject</th><th>Status</th></tr></thead><tbody id="recent"></tbody></table></div></article>
+            <article class="panel"><h2>Next actions</h2><ul id="actions"></ul></article>
+          </div>
+        </section>
+        <section class="page" id="enquiries">
+          <div class="pagehead"><div><span class="eyebrow">Student pipeline</span><h1>Enquiries</h1><p>Organise family enquiries from first contact to tutor match.</p></div><button class="primary" data-open-form>＋ Add enquiry</button></div>
+          <div class="toolbar"><input id="search" type="search" placeholder="Search family, student or subject"><select id="status"><option value="all">All statuses</option><option>New</option><option>Matching</option><option>Trial booked</option><option>Follow-up</option><option>Enrolled</option></select></div>
+          <article class="panel table-wrap"><table><thead><tr><th>Family / student</th><th>Subject & level</th><th>Preferred time</th><th>Status</th><th></th></tr></thead><tbody id="enquiry-rows"></tbody></table></article>
+        </section>
+        <section class="page" id="tutors">
+          <div class="pagehead"><div><span class="eyebrow">Tutor directory</span><h1>Tutor matching</h1><p>Find a tutor by subject and level, then assign them to an enquiry.</p></div></div>
+          <div class="toolbar"><select id="match-enquiry"><option value="">Choose an enquiry…</option></select><select id="subject-filter"><option value="all">All subjects</option><option>Maths</option><option>English</option><option>Biology</option><option>Physics</option><option>Chemistry</option></select></div>
+          <div class="cards" id="tutor-cards"></div>
+        </section>
+        <section class="page" id="trials">
+          <div class="pagehead"><div><span class="eyebrow">Lesson coordination</span><h1>Trial lessons</h1><p>Track introductory lesson bookings and confirmation status.</p></div></div>
+          <div class="cards" id="trial-cards"></div>
+        </section>
+        <section class="page" id="followups">
+          <div class="pagehead"><div><span class="eyebrow">Keep the conversation going</span><h1>Follow-ups</h1><p>A queue of families who may need a friendly check-in.</p></div></div>
+          <div class="cards" id="followup-cards"></div>
+        </section>
+      </div>
+    </main>
+  </div>
+  <dialog id="new-enquiry">
+    <form id="enquiry-form">
+      <h2>Add a sample enquiry</h2><p>Use fictional data only.</p>
+      <label>Parent name<input name="parent" required maxlength="60" placeholder="Alex Morgan"></label>
+      <label>Student name<input name="student" required maxlength="40" placeholder="Jamie"></label>
+      <label>Subject<select name="subject"><option>Maths</option><option>English</option><option>Biology</option><option>Physics</option><option>Chemistry</option></select></label>
+      <label>Level<select name="level"><option>Year 7</option><option>Year 9</option><option>GCSE</option><option>A-Level</option><option>11+</option></select></label>
+      <label>Preferred time<input name="time" required maxlength="80" placeholder="Tue / Thu after 4pm"></label>
+      <label>Note (optional)<input name="note" maxlength="120" placeholder="Non-sensitive demo note"></label>
+      <div class="dialog-actions"><button type="button" class="secondary" id="cancel-dialog">Cancel</button><button class="primary" type="submit">Add enquiry</button></div>
+    </form>
+  </dialog>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
