@@ -91,3 +91,43 @@ test('mobile layout keeps navigation controls accessible', async ({ page, isMobi
   await expect(page.getByRole('heading', { name: 'Trial lessons' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Trial lessons' })).toHaveAttribute('aria-current', 'page');
 });
+
+
+test('new enquiries persist after a page refresh', async ({ page }) => {
+  await page.getByRole('button', { name: 'Enquiries' }).click();
+  await page.getByRole('button', { name: 'Add enquiry' }).click();
+  const dialog = page.getByRole('dialog');
+  await dialog.getByLabel('Parent name').fill('Persistent Parent');
+  await dialog.getByLabel('Student name').fill('Persistent Student');
+  await dialog.getByLabel('Preferred time').fill('Wednesday after 4pm');
+  await dialog.getByRole('button', { name: 'Add enquiry' }).click();
+
+  await page.reload();
+  await page.getByRole('button', { name: 'Enquiries' }).click();
+  await expect(page.locator('#enquiry-rows')).toContainText('Persistent Parent');
+  await expect(page.locator('#enquiry-rows')).toContainText('Persistent Student');
+});
+
+test('tutor assignment and trial status persist after refresh', async ({ page }) => {
+  await page.getByRole('button', { name: 'Tutor matching' }).click();
+  await page.getByLabel('Choose an enquiry to match').selectOption({ label: 'Ethan · Maths (GCSE)' });
+  await page.locator('.item').filter({ hasText: 'Oliver Grant' }).getByRole('button', { name: 'Assign tutor' }).click();
+
+  await page.getByRole('button', { name: 'Trial lessons' }).click();
+  await page.getByLabel('Trial status for Ethan').selectOption('Confirmed');
+  await page.reload();
+
+  await page.getByRole('button', { name: 'Trial lessons' }).click();
+  await expect(page.getByLabel('Trial status for Ethan')).toHaveValue('Confirmed');
+  await expect(page.locator('#trial-cards')).toContainText('Oliver Grant');
+  await page.getByRole('button', { name: 'Enquiries' }).click();
+  await expect(page.locator('#enquiry-rows').filter({ hasText: 'Ethan' })).toContainText('Trial booked');
+});
+
+test('follow-up completion persists after refresh', async ({ page }) => {
+  await page.getByRole('button', { name: 'Follow-ups' }).click();
+  await page.locator('.item').filter({ hasText: 'James Wilson' }).getByRole('button', { name: 'Mark contacted' }).click();
+  await page.reload();
+  await page.getByRole('button', { name: 'Follow-ups' }).click();
+  await expect(page.locator('#followup-cards')).not.toContainText('James Wilson');
+});
