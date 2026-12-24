@@ -13,26 +13,71 @@ const tutors=[
 {name:"Priya Shah",subjects:["Biology","Chemistry"],levels:["Year 9","GCSE","A-Level"],availability:"Mon / Wed evenings",experience:"7 years",bio:"Clear concept explanations."}
 ];
 const trials=[
-{id:1,enquiryId:3,student:"Noah",parent:"Amelia Foster",subject:"Biology",tutor:"Dr Maya Patel",date:"Thu, 26 Dec",time:"5:30 pm",status:"Confirmed"},
-{id:2,enquiryId:null,student:"Mia",parent:"Grace Turner",subject:"English",tutor:"Hannah Brooks",date:"Fri, 27 Dec",time:"4:00 pm",status:"Awaiting confirmation"}
+{id:1,enquiryId:3,student:"Noah",parent:"Amelia Foster",subject:"Biology",tutor:"Dr Maya Patel",date:"Thu, 31 Dec 2026",time:"5:30 pm",status:"Confirmed"},
+{id:2,enquiryId:null,student:"Mia",parent:"Grace Turner",subject:"English",tutor:"Hannah Brooks",date:"Sat, 26 Dec 2026",time:"4:00 pm",status:"Awaiting confirmation"}
 ];
 let nextTrialId=Math.max(0,...trials.map(t=>t.id))+1;
+let toastTimer=null;
 const $=id=>document.getElementById(id);
 function node(tag,text,cls){const el=document.createElement(tag);if(text!==undefined)el.textContent=text;if(cls)el.className=cls;return el}
-function pill(status){const cls={"New":"new","Matching":"matching","Trial booked":"booked","Follow-up":"follow","Confirmed":"confirmed","Awaiting confirmation":"pending"}[status]||"";return node("span",status,"pill "+cls)}
-function toast(message){const el=$("toast");el.textContent=message;el.classList.add("show");setTimeout(()=>el.classList.remove("show"),2400)}
-function showPage(id){document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id===id));document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===id));$("breadcrumb").textContent=id==="tutors"?"Tutor matching":id==="trials"?"Trial lessons":id==="followups"?"Follow-ups":id[0].toUpperCase()+id.slice(1);renderAll()}
+function pill(status){const cls={"New":"new","Matching":"matching","Trial booked":"booked","Follow-up":"follow","Confirmed":"confirmed","Awaiting confirmation":"pending","Completed":"confirmed"}[status]||"";return node("span",status,"pill "+cls)}
+function toast(message){const el=$("toast");el.textContent=message;el.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove("show"),2400)}
+function showPage(id){document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id===id));document.querySelectorAll(".nav button").forEach(b=>{const active=b.dataset.page===id;b.classList.toggle("active",active);if(active)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});$("breadcrumb").textContent=id==="tutors"?"Tutor matching":id==="trials"?"Trial lessons":id==="followups"?"Follow-ups":id[0].toUpperCase()+id.slice(1);renderAll()}
 document.querySelectorAll(".nav button").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.page)));
 function stat(label,value){const el=node("div",undefined,"stat");el.append(node("span",label),node("strong",String(value)));return el}
-function renderOverview(){$("stats").replaceChildren(stat("New enquiries",enquiries.filter(e=>e.status==="New").length),stat("Awaiting tutor match",enquiries.filter(e=>e.status==="Matching").length),stat("Trial lessons",trials.length),stat("Follow-ups due",enquiries.filter(e=>e.follow||e.status==="Follow-up").length));const body=$("recent");body.replaceChildren();enquiries.slice(0,4).forEach(e=>{const tr=node("tr");const family=node("td",e.parent+" / "+e.student);const subject=node("td",e.subject+" · "+e.level);const status=node("td");status.append(pill(e.status));tr.append(family,subject,status);body.append(tr)});const ul=$("actions");ul.className="actions-list";ul.replaceChildren();["Review Olivia Bennett's new enquiry","Find a suitable tutor for Daniel Carter","Follow up with James Wilson's family"].forEach(x=>ul.append(node("li",x)))}
-function renderEnquiries(){const q=$("search").value.toLowerCase(),s=$("status").value;const body=$("enquiry-rows");body.replaceChildren();const rows=enquiries.filter(e=>(s==="all"||e.status===s)&&[e.parent,e.student,e.subject,e.level].join(" ").toLowerCase().includes(q));if(!rows.length){const tr=node("tr"),td=node("td","No enquiries match this filter.");td.colSpan=5;tr.append(td);body.append(tr);return}rows.forEach(e=>{const tr=node("tr"),family=node("td",e.parent+" / "+e.student),subject=node("td",e.subject+" · "+e.level),time=node("td",e.time),status=node("td"),action=node("td"),btn=node("button","Match tutor","secondary");status.append(pill(e.status));btn.addEventListener("click",()=>{showPage("tutors");$("match-enquiry").value=String(e.id);renderTutors()});action.append(btn);tr.append(family,subject,time,status,action);body.append(tr)})}
-function renderTutors(){const select=$("match-enquiry"),old=select.value;select.replaceChildren(new Option("Choose an enquiry…",""));enquiries.filter(e=>e.status!=="Enrolled").forEach(e=>select.add(new Option(e.student+" · "+e.subject+" ("+e.level+")",String(e.id))));select.value=old;const enquiry=enquiries.find(e=>String(e.id)===select.value),filter=$("subject-filter").value,grid=$("tutor-cards");grid.replaceChildren();const matches=tutors.filter(t=>(filter==="all"||t.subjects.includes(filter))&&(!enquiry||(t.subjects.includes(enquiry.subject)&&t.levels.includes(enquiry.level))));if(!matches.length){grid.append(node("div","No suitable matches. Try another enquiry or subject.","empty"));return}matches.forEach(t=>{const card=node("article",undefined,"item");card.append(node("h3",t.name),node("p",t.experience+" experience · "+t.bio),node("p","Subjects: "+t.subjects.join(", ")),node("p","Levels: "+t.levels.join(", ")));const row=node("div",undefined,"row");row.append(node("span","Available: "+t.availability,"muted"));if(enquiry){const btn=node("button","Assign tutor","primary");btn.addEventListener("click",()=>assignTutor(enquiry.id,t.name));row.append(btn)}card.append(row);grid.append(card)})}
-function assignTutor(id,name){const e=enquiries.find(x=>x.id===id);if(!e)return;e.tutor=name;e.status="Trial booked";e.follow=false;const existingTrial=trials.find(t=>t.enquiryId===e.id);if(existingTrial){existingTrial.tutor=name;existingTrial.status="Awaiting confirmation"}else{trials.push({id:nextTrialId++,enquiryId:e.id,student:e.student,parent:e.parent,subject:e.subject,tutor:name,date:"To be arranged",time:"Pending",status:"Awaiting confirmation"})}toast(name+" assigned to "+e.student+". Trial saved.");renderAll()}
-function renderTrials(){const grid=$("trial-cards");grid.replaceChildren();trials.forEach(t=>{const card=node("article",undefined,"item");card.append(pill(t.status),node("h3",t.student+" · "+t.parent),node("p",t.subject+" · Tutor: "+t.tutor));const row=node("div",undefined,"row"),when=node("span",t.date+" · "+t.time,"muted"),select=node("select");["Awaiting confirmation","Confirmed","Completed"].forEach(s=>select.add(new Option(s,s)));select.value=t.status;select.addEventListener("change",()=>{t.status=select.value;const e=t.enquiryId==null?null:enquiries.find(x=>x.id===t.enquiryId);if(e&&t.status==="Completed"){e.status="Enrolled";e.follow=false}toast("Trial status updated.");renderAll()});row.append(when,select);card.append(row);grid.append(card)})}
-function renderFollowups(){const grid=$("followup-cards");grid.replaceChildren();const due=enquiries.filter(e=>e.follow||e.status==="Follow-up");if(!due.length){grid.append(node("div","All caught up. No follow-ups due.","empty"));return}due.forEach(e=>{const card=node("article",undefined,"item");card.append(node("h3",e.parent+" · "+e.student),node("p",e.subject+" · "+e.level+" — "+e.note),node("p","Preferred: "+e.time));const btn=node("button","Mark contacted","secondary");btn.addEventListener("click",()=>{e.follow=false;if(e.status==="Follow-up")e.status="Matching";toast("Follow-up marked as contacted.");renderAll()});card.append(btn);grid.append(card)})}
+function renderOverview(){
+ $("stats").replaceChildren(stat("New enquiries",enquiries.filter(e=>e.status==="New").length),stat("Awaiting tutor match",enquiries.filter(e=>e.status==="Matching").length),stat("Trial lessons",trials.length),stat("Follow-ups due",enquiries.filter(e=>e.follow||e.status==="Follow-up").length));
+ const body=$("recent");body.replaceChildren();enquiries.slice(0,4).forEach(e=>{const tr=node("tr"),family=node("td",e.parent+" / "+e.student),subject=node("td",e.subject+" · "+e.level),status=node("td");status.append(pill(e.status));tr.append(family,subject,status);body.append(tr)});
+ const actions=[];
+ enquiries.filter(e=>e.status==="New").forEach(e=>actions.push("Review "+e.parent+"'s new enquiry"));
+ enquiries.filter(e=>e.status==="Matching").forEach(e=>actions.push("Find a suitable tutor for "+e.student));
+ enquiries.filter(e=>e.follow||e.status==="Follow-up").forEach(e=>actions.push("Follow up with "+e.parent+"'s family"));
+ trials.filter(t=>t.status==="Awaiting confirmation").forEach(t=>actions.push("Confirm "+t.student+"'s trial lesson"));
+ const ul=$("actions");ul.className="actions-list";ul.replaceChildren();(actions.length?actions.slice(0,5):["No pending actions. All caught up."]).forEach(x=>ul.append(node("li",x)))
+}
+function renderEnquiries(){
+ const q=$("search").value.trim().toLowerCase(),s=$("status").value,body=$("enquiry-rows");body.replaceChildren();
+ const rows=enquiries.filter(e=>(s==="all"||e.status===s)&&[e.parent,e.student,e.subject,e.level].join(" ").toLowerCase().includes(q));
+ if(!rows.length){const tr=node("tr"),td=node("td","No enquiries match this filter.");td.colSpan=5;tr.append(td);body.append(tr);return}
+ rows.forEach(e=>{const tr=node("tr"),family=node("td",e.parent+" / "+e.student),subject=node("td",e.subject+" · "+e.level),time=node("td",e.time),status=node("td"),action=node("td"),btn=node("button","Match tutor","secondary");status.append(pill(e.status));btn.disabled=e.status==="Enrolled";if(e.status==="Enrolled")btn.textContent="Enrolled";btn.addEventListener("click",()=>{if(btn.disabled)return;$("subject-filter").value="all";showPage("tutors");$("match-enquiry").value=String(e.id);renderTutors()});action.append(btn);tr.append(family,subject,time,status,action);body.append(tr)})
+}
+function renderTutors(){
+ const select=$("match-enquiry"),old=select.value;select.replaceChildren(new Option("Choose an enquiry…",""));
+ enquiries.filter(e=>e.status!=="Enrolled").forEach(e=>select.add(new Option(e.student+" · "+e.subject+" ("+e.level+")",String(e.id))));select.value=old;
+ const enquiry=enquiries.find(e=>String(e.id)===select.value),filter=$("subject-filter").value,grid=$("tutor-cards");grid.replaceChildren();
+ const matches=tutors.filter(t=>(filter==="all"||t.subjects.includes(filter))&&(!enquiry||(t.subjects.includes(enquiry.subject)&&t.levels.includes(enquiry.level))));
+ if(!matches.length){grid.append(node("div","No suitable matches. Try another enquiry or subject.","empty"));return}
+ matches.forEach(t=>{const card=node("article",undefined,"item");card.append(node("h3",t.name),node("p",t.experience+" experience · "+t.bio),node("p","Subjects: "+t.subjects.join(", ")),node("p","Levels: "+t.levels.join(", ")));const row=node("div",undefined,"row");row.append(node("span","Available: "+t.availability,"muted"));if(enquiry){const btn=node("button","Assign tutor","primary");btn.addEventListener("click",()=>assignTutor(enquiry.id,t.name));row.append(btn)}card.append(row);grid.append(card)})
+}
+function assignTutor(id,name){
+ const e=enquiries.find(x=>x.id===id);if(!e||e.status==="Enrolled")return;
+ e.tutor=name;e.status="Trial booked";e.follow=false;
+ const existingTrial=trials.find(t=>t.enquiryId===e.id);
+ if(existingTrial){existingTrial.tutor=name;existingTrial.status="Awaiting confirmation"}
+ else{trials.push({id:nextTrialId++,enquiryId:e.id,student:e.student,parent:e.parent,subject:e.subject,tutor:name,date:"To be arranged",time:"Pending",status:"Awaiting confirmation"})}
+ toast(name+" assigned to "+e.student+". Trial saved.");renderAll()
+}
+function renderTrials(){
+ const grid=$("trial-cards");grid.replaceChildren();
+ trials.forEach(t=>{const card=node("article",undefined,"item");card.append(pill(t.status),node("h3",t.student+" · "+t.parent),node("p",t.subject+" · Tutor: "+t.tutor));const row=node("div",undefined,"row"),when=node("span",t.date+" · "+t.time,"muted"),select=node("select");select.setAttribute("aria-label","Trial status for "+t.student);["Awaiting confirmation","Confirmed","Completed"].forEach(s=>select.add(new Option(s,s)));select.value=t.status;
+ select.addEventListener("change",()=>{const previous=t.status;t.status=select.value;const e=t.enquiryId==null?null:enquiries.find(x=>x.id===t.enquiryId);if(e){if(t.status==="Completed"){e.status="Enrolled";e.follow=false}else if(previous==="Completed"&&e.status==="Enrolled"){e.status="Trial booked"}}toast("Trial status updated.");renderAll()});
+ row.append(when,select);card.append(row);grid.append(card)})
+}
+function renderFollowups(){
+ const grid=$("followup-cards");grid.replaceChildren();const due=enquiries.filter(e=>e.follow||e.status==="Follow-up");
+ if(!due.length){grid.append(node("div","All caught up. No follow-ups due.","empty"));return}
+ due.forEach(e=>{const card=node("article",undefined,"item");card.append(node("h3",e.parent+" · "+e.student),node("p",e.subject+" · "+e.level+" — "+e.note),node("p","Preferred: "+e.time));const btn=node("button","Mark contacted","secondary");btn.addEventListener("click",()=>{e.follow=false;if(e.status==="Follow-up")e.status="Matching";toast("Follow-up marked as contacted.");renderAll()});card.append(btn);grid.append(card)})
+}
 function renderAll(){renderOverview();renderEnquiries();renderTutors();renderTrials();renderFollowups()}
-$("search").addEventListener("input",renderEnquiries);$("status").addEventListener("change",renderEnquiries);$("match-enquiry").addEventListener("change",renderTutors);$("subject-filter").addEventListener("change",renderTutors);
-document.querySelectorAll("[data-open-form]").forEach(b=>b.addEventListener("click",()=>$("new-enquiry").showModal()));
-$("cancel-dialog").addEventListener("click",()=>$("new-enquiry").close());
-$("enquiry-form").addEventListener("submit",event=>{event.preventDefault();const data=Object.fromEntries(new FormData(event.currentTarget));enquiries.unshift({id:Math.max(...enquiries.map(e=>e.id))+1,parent:data.parent.trim(),student:data.student.trim(),subject:data.subject,level:data.level,time:data.time.trim(),status:"New",note:data.note.trim()||"New enquiry received",follow:false});event.currentTarget.reset();$("new-enquiry").close();showPage("enquiries");toast("Sample enquiry added.")});
+$("search").addEventListener("input",renderEnquiries);$("status").addEventListener("change",renderEnquiries);
+$("match-enquiry").addEventListener("change",()=>{$("subject-filter").value="all";renderTutors()});$("subject-filter").addEventListener("change",renderTutors);
+document.querySelectorAll("[data-open-form]").forEach(b=>b.addEventListener("click",()=>{$("enquiry-form").reset();$("new-enquiry").showModal()}));
+$("cancel-dialog").addEventListener("click",()=>{$("enquiry-form").reset();$("new-enquiry").close()});
+$("enquiry-form").addEventListener("submit",event=>{
+ event.preventDefault();const form=event.currentTarget,data=Object.fromEntries(new FormData(form));
+ const requiredFields=["parent","student","time"],blank=requiredFields.find(key=>!String(data[key]||"").trim());
+ if(blank){const field=form.elements.namedItem(blank);field.setCustomValidity("Please enter a value without only spaces.");field.reportValidity();field.addEventListener("input",()=>field.setCustomValidity(""),{once:true});return}
+ enquiries.unshift({id:Math.max(...enquiries.map(e=>e.id))+1,parent:data.parent.trim(),student:data.student.trim(),subject:data.subject,level:data.level,time:data.time.trim(),status:"New",note:data.note.trim()||"New enquiry received",follow:false});
+ form.reset();$("new-enquiry").close();showPage("enquiries");toast("Sample enquiry added.")
+});
 renderAll();
