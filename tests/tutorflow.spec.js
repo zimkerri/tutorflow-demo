@@ -14,7 +14,7 @@ test('dashboard renders seeded data and navigation updates the active page', asy
 
 test('new enquiry IDs do not collide with trial IDs', async ({ page }) => {
   await page.getByRole('button', { name: 'Enquiries' }).click();
-  await page.getByRole('button', { name: /New enquiry/ }).click();
+  await page.getByRole('button', { name: 'Add enquiry' }).click();
   const dialog = page.getByRole('dialog');
   await dialog.getByLabel('Parent name').fill('QA Parent');
   await dialog.getByLabel('Student name').fill('QA Student');
