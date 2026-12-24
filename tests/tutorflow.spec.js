@@ -14,7 +14,7 @@ test('dashboard renders seeded data and navigation updates the active page', asy
 
 test('new enquiry IDs do not collide with trial IDs', async ({ page }) => {
   await page.getByRole('button', { name: 'Enquiries' }).click();
-  await page.locator('[data-open-form]').click();
+  await page.getByRole('button', { name: /New enquiry/ }).click();
   const dialog = page.getByRole('dialog');
   await dialog.getByLabel('Parent name').fill('QA Parent');
   await dialog.getByLabel('Student name').fill('QA Student');
@@ -66,7 +66,7 @@ test('changing enquiry resets the tutor subject filter', async ({ page }) => {
 });
 
 test('whitespace-only required fields are rejected', async ({ page }) => {
-  await page.locator('[data-open-form]').first().click();
+  await page.getByRole('button', { name: /New enquiry/ }).first().click();
   const dialog = page.getByRole('dialog');
   await dialog.getByLabel('Parent name').fill('   ');
   await dialog.getByLabel('Student name').fill('Valid Student');
