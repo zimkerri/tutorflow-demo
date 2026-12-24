@@ -26,7 +26,9 @@ test('new enquiry IDs do not collide with trial IDs', async ({ page }) => {
   await page.getByLabel('Trial status for Mia').selectOption('Completed');
   await page.getByRole('button', { name: 'Enquiries' }).click();
   const newRow = page.locator('#enquiry-rows tr').filter({ hasText: 'QA Parent' });
+  const sophieRow = page.locator('#enquiry-rows tr').filter({ hasText: 'Sophie' });
   await expect(newRow).toContainText('New');
+  await expect(sophieRow).toContainText('Matching');
 });
 
 test('reassigning a tutor updates one trial instead of creating duplicates', async ({ page }) => {
