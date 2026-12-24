@@ -1,0 +1,11 @@
+{
+  "name": "tutorflow-demo",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "test:qa": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.57.0"
+  }
+}
