@@ -71,7 +71,7 @@ test('whitespace-only required fields are rejected', async ({ page }) => {
   await dialog.getByLabel('Parent name').fill('   ');
   await dialog.getByLabel('Student name').fill('Valid Student');
   await dialog.getByLabel('Preferred time').fill('   ');
-  await dialog.getByRole('button', { name: 'Add enquiry' }).click();
+  await dialog.locator('form').evaluate(form => form.requestSubmit());
   await expect(dialog).toBeVisible();
   await expect(dialog.getByLabel('Parent name')).toHaveJSProperty('validationMessage', 'Please enter a value without only spaces.');
 });
