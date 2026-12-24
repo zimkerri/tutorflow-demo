@@ -33,3 +33,29 @@
     box-sizing: border-box;
   }
 }
+
+
+/* Overview-only mobile Safari fix: stack dashboard panels without widening viewport */
+@media (max-width: 900px) {
+  #overview .columns {
+    display: flex !important;
+    flex-direction: column !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+  }
+
+  #overview .columns > .panel {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    margin: 0 0 14px !important;
+  }
+
+  #overview .table-wrap {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    overflow-x: auto !important;
+  }
+}
