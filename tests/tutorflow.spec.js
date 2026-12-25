@@ -131,3 +131,75 @@ test('follow-up completion persists after refresh', async ({ page }) => {
   await page.getByRole('button', { name: 'Follow-ups' }).click();
   await expect(page.locator('#followup-cards')).not.toContainText('James Wilson');
 });
+
+
+test('failed localStorage writes do not show success or keep an unsaved enquiry', async ({ page }) => {
+  await page.addInitScript(() => {
+    Storage.prototype.setItem = function () {
+      throw new DOMException('Quota exceeded', 'QuotaExceededError');
+    };
+  });
+  await page.reload();
+  await page.getByRole('button', { name: 'Enquiries' }).click();
+  await page.getByRole('button', { name: 'Add enquiry' }).click();
+  const dialog = page.getByRole('dialog');
+  await dialog.getByLabel('Parent name').fill('Unsaved Parent');
+  await dialog.getByLabel('Student name').fill('Unsaved Student');
+  await dialog.getByLabel('Preferred time').fill('Friday after 4pm');
+  await dialog.getByRole('button', { name: 'Add enquiry' }).click();
+
+  await expect(dialog).toBeVisible();
+  await expect(page.locator('#toast')).toContainText('Could not save in this browser');
+  await expect(page.locator('#toast')).not.toContainText('Sample enquiry added');
+  await expect(page.locator('#enquiry-rows')).not.toContainText('Unsaved Parent');
+});
+
+test('failed localStorage writes roll back tutor assignment', async ({ page }) => {
+  await page.addInitScript(() => {
+    Storage.prototype.setItem = function () {
+      throw new DOMException('Quota exceeded', 'QuotaExceededError');
+    };
+  });
+  await page.reload();
+  await page.getByRole('button', { name: 'Tutor matching' }).click();
+  await page.getByLabel('Choose an enquiry to match').selectOption({ label: 'Ethan · Maths (GCSE)' });
+  await page.locator('.item').filter({ hasText: 'Oliver Grant' }).getByRole('button', { name: 'Assign tutor' }).click();
+
+  await expect(page.locator('#toast')).toContainText('Could not save in this browser');
+  await page.getByRole('button', { name: 'Trial lessons' }).click();
+  await expect(page.locator('#trial-cards .item')).toHaveCount(2);
+  await expect(page.locator('#trial-cards')).not.toContainText('Ethan');
+  await page.getByRole('button', { name: 'Enquiries' }).click();
+  await expect(page.locator('#enquiry-rows').filter({ hasText: 'Ethan' })).toContainText('New');
+});
+
+test('failed localStorage writes roll back trial status changes', async ({ page }) => {
+  await page.addInitScript(() => {
+    Storage.prototype.setItem = function () {
+      throw new DOMException('Quota exceeded', 'QuotaExceededError');
+    };
+  });
+  await page.reload();
+  await page.getByRole('button', { name: 'Trial lessons' }).click();
+  const noahStatus = page.getByLabel('Trial status for Noah');
+  await noahStatus.selectOption('Completed');
+
+  await expect(page.locator('#toast')).toContainText('Could not save in this browser');
+  await expect(noahStatus).toHaveValue('Confirmed');
+  await page.getByRole('button', { name: 'Enquiries' }).click();
+  await expect(page.locator('#enquiry-rows').filter({ hasText: 'Noah' })).toContainText('Trial booked');
+});
+
+test('failed localStorage writes roll back follow-up completion', async ({ page }) => {
+  await page.addInitScript(() => {
+    Storage.prototype.setItem = function () {
+      throw new DOMException('Quota exceeded', 'QuotaExceededError');
+    };
+  });
+  await page.reload();
+  await page.getByRole('button', { name: 'Follow-ups' }).click();
+  await page.locator('.item').filter({ hasText: 'James Wilson' }).getByRole('button', { name: 'Mark contacted' }).click();
+
+  await expect(page.locator('#toast')).toContainText('Could not save in this browser');
+  await expect(page.locator('#followup-cards')).toContainText('James Wilson');
+});
