@@ -78,23 +78,31 @@ function renderTutors(){
 }
 function assignTutor(id,name){
  const e=enquiries.find(x=>x.id===id);if(!e||e.status==="Enrolled")return;
- e.tutor=name;e.status="Trial booked";e.follow=false;
+ const previousEnquiry={tutor:e.tutor,status:e.status,follow:e.follow};
  const existingTrial=trials.find(t=>t.enquiryId===e.id);
+ const previousTrial=existingTrial?{...existingTrial}:null;
+ let createdTrial=null;
+ e.tutor=name;e.status="Trial booked";e.follow=false;
  if(existingTrial){existingTrial.tutor=name;existingTrial.status="Awaiting confirmation"}
- else{trials.push({id:nextTrialId++,enquiryId:e.id,student:e.student,parent:e.parent,subject:e.subject,tutor:name,date:"To be arranged",time:"Pending",status:"Awaiting confirmation"})}
- persistDemoState();
+ else{createdTrial={id:nextTrialId++,enquiryId:e.id,student:e.student,parent:e.parent,subject:e.subject,tutor:name,date:"To be arranged",time:"Pending",status:"Awaiting confirmation"};trials.push(createdTrial)}
+ if(!persistDemoState()){
+  Object.assign(e,previousEnquiry);
+  if(existingTrial)Object.assign(existingTrial,previousTrial);
+  else trials.splice(trials.indexOf(createdTrial),1);
+  renderAll();return;
+ }
  toast(name+" assigned to "+e.student+". Trial saved.");renderAll()
 }
 function renderTrials(){
  const grid=$("trial-cards");grid.replaceChildren();
  trials.forEach(t=>{const card=node("article",undefined,"item");card.append(pill(t.status),node("h3",t.student+" · "+t.parent),node("p",t.subject+" · Tutor: "+t.tutor));const row=node("div",undefined,"row"),when=node("span",t.date+" · "+t.time,"muted"),select=node("select");select.setAttribute("aria-label","Trial status for "+t.student);["Awaiting confirmation","Confirmed","Completed"].forEach(s=>select.add(new Option(s,s)));select.value=t.status;
- select.addEventListener("change",()=>{const previous=t.status;t.status=select.value;const e=t.enquiryId==null?null:enquiries.find(x=>x.id===t.enquiryId);if(e){if(t.status==="Completed"){e.status="Enrolled";e.follow=false}else if(previous==="Completed"&&e.status==="Enrolled"){e.status="Trial booked"}}persistDemoState();toast("Trial status updated.");renderAll()});
+ select.addEventListener("change",()=>{const previous=t.status;const e=t.enquiryId==null?null:enquiries.find(x=>x.id===t.enquiryId);const previousEnquiry=e?{status:e.status,follow:e.follow}:null;t.status=select.value;if(e){if(t.status==="Completed"){e.status="Enrolled";e.follow=false}else if(previous==="Completed"&&e.status==="Enrolled"){e.status="Trial booked"}}if(!persistDemoState()){t.status=previous; if(e)Object.assign(e,previousEnquiry);select.value=previous;renderAll();return}toast("Trial status updated.");renderAll()});
  row.append(when,select);card.append(row);grid.append(card)})
 }
 function renderFollowups(){
  const grid=$("followup-cards");grid.replaceChildren();const due=enquiries.filter(e=>e.follow||e.status==="Follow-up");
  if(!due.length){grid.append(node("div","All caught up. No follow-ups due.","empty"));return}
- due.forEach(e=>{const card=node("article",undefined,"item");card.append(node("h3",e.parent+" · "+e.student),node("p",e.subject+" · "+e.level+" — "+e.note),node("p","Preferred: "+e.time));const btn=node("button","Mark contacted","secondary");btn.addEventListener("click",()=>{e.follow=false;if(e.status==="Follow-up")e.status="Matching";persistDemoState();toast("Follow-up marked as contacted.");renderAll()});card.append(btn);grid.append(card)})
+ due.forEach(e=>{const card=node("article",undefined,"item");card.append(node("h3",e.parent+" · "+e.student),node("p",e.subject+" · "+e.level+" — "+e.note),node("p","Preferred: "+e.time));const btn=node("button","Mark contacted","secondary");btn.addEventListener("click",()=>{const previousFollow=e.follow,previousStatus=e.status;e.follow=false;if(e.status==="Follow-up")e.status="Matching";if(!persistDemoState()){e.follow=previousFollow;e.status=previousStatus;renderAll();return}toast("Follow-up marked as contacted.");renderAll()});card.append(btn);grid.append(card)})
 }
 function renderAll(){renderOverview();renderEnquiries();renderTutors();renderTrials();renderFollowups()}
 $("search").addEventListener("input",renderEnquiries);$("status").addEventListener("change",renderEnquiries);
@@ -105,8 +113,9 @@ $("enquiry-form").addEventListener("submit",event=>{
  event.preventDefault();const form=event.currentTarget,data=Object.fromEntries(new FormData(form));
  const requiredFields=["parent","student","time"],blank=requiredFields.find(key=>!String(data[key]||"").trim());
  if(blank){const field=form.elements.namedItem(blank);field.setCustomValidity("Please enter a value without only spaces.");field.reportValidity();field.addEventListener("input",()=>field.setCustomValidity(""),{once:true});return}
- enquiries.unshift({id:Math.max(...enquiries.map(e=>e.id))+1,parent:data.parent.trim(),student:data.student.trim(),subject:data.subject,level:data.level,time:data.time.trim(),status:"New",note:data.note.trim()||"New enquiry received",follow:false});
- persistDemoState();
+ const newEnquiry={id:Math.max(...enquiries.map(e=>e.id))+1,parent:data.parent.trim(),student:data.student.trim(),subject:data.subject,level:data.level,time:data.time.trim(),status:"New",note:data.note.trim()||"New enquiry received",follow:false};
+ enquiries.unshift(newEnquiry);
+ if(!persistDemoState()){enquiries.splice(enquiries.indexOf(newEnquiry),1);renderAll();return}
  form.reset();$("new-enquiry").close();showPage("enquiries");toast("Sample enquiry added.")
 });
 renderAll();
