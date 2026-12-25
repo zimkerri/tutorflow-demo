@@ -14,11 +14,11 @@
       <div class="brand"><span class="logo">T</span><span><strong>TutorFlow</strong><small>Operations workspace</small></span></div>
       <p class="nav-label">Workspace</p>
       <nav class="nav" aria-label="Main navigation">
-        <button class="active" data-page="overview">▦ <span>Overview</span></button>
-        <button data-page="enquiries">✉ <span>Enquiries</span></button>
-        <button data-page="tutors">♙ <span>Tutor matching</span></button>
-        <button data-page="trials">▣ <span>Trial lessons</span></button>
-        <button data-page="followups">↻ <span>Follow-ups</span></button>
+        <button class="active" data-page="overview" aria-label="Overview" aria-current="page">▦ <span>Overview</span></button>
+        <button data-page="enquiries" aria-label="Enquiries">✉ <span>Enquiries</span></button>
+        <button data-page="tutors" aria-label="Tutor matching">♙ <span>Tutor matching</span></button>
+        <button data-page="trials" aria-label="Trial lessons">▣ <span>Trial lessons</span></button>
+        <button data-page="followups" aria-label="Follow-ups">↻ <span>Follow-ups</span></button>
       </nav>
       <div class="side-bottom"><span class="demo-tag">● DEMO ENVIRONMENT</span><small>Independent concept prototype<br>Fictional sample data · v0.1</small></div>
     </aside>
@@ -36,12 +36,12 @@
         </section>
         <section class="page" id="enquiries">
           <div class="pagehead"><div><span class="eyebrow">Student pipeline</span><h1>Enquiries</h1><p>Organise family enquiries from first contact to tutor match.</p></div><button class="primary" data-open-form>＋ Add enquiry</button></div>
-          <div class="toolbar"><input id="search" type="search" placeholder="Search family, student or subject"><select id="status"><option value="all">All statuses</option><option>New</option><option>Matching</option><option>Trial booked</option><option>Follow-up</option><option>Enrolled</option></select></div>
-          <article class="panel table-wrap"><table><thead><tr><th>Family / student</th><th>Subject & level</th><th>Preferred time</th><th>Status</th><th></th></tr></thead><tbody id="enquiry-rows"></tbody></table></article>
+          <div class="toolbar"><input id="search" type="search" aria-label="Search enquiries" placeholder="Search family, student or subject"><select id="status" aria-label="Filter enquiries by status"><option value="all">All statuses</option><option>New</option><option>Matching</option><option>Trial booked</option><option>Follow-up</option><option>Enrolled</option></select></div>
+          <article class="panel table-wrap"><table><thead><tr><th>Family / student</th><th>Subject & level</th><th>Preferred time</th><th>Status</th><th>Action</th></tr></thead><tbody id="enquiry-rows"></tbody></table></article>
         </section>
         <section class="page" id="tutors">
           <div class="pagehead"><div><span class="eyebrow">Tutor directory</span><h1>Tutor matching</h1><p>Find a tutor by subject and level, then assign them to an enquiry.</p></div></div>
-          <div class="toolbar"><select id="match-enquiry"><option value="">Choose an enquiry…</option></select><select id="subject-filter"><option value="all">All subjects</option><option>Maths</option><option>English</option><option>Biology</option><option>Physics</option><option>Chemistry</option></select></div>
+          <div class="toolbar"><select id="match-enquiry" aria-label="Choose an enquiry to match"><option value="">Choose an enquiry…</option></select><select id="subject-filter" aria-label="Filter tutors by subject"><option value="all">All subjects</option><option>Maths</option><option>English</option><option>Biology</option><option>Physics</option><option>Chemistry</option></select></div>
           <div class="cards" id="tutor-cards"></div>
         </section>
         <section class="page" id="trials">

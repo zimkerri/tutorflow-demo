@@ -22,6 +22,20 @@ No build tools or dependencies are required.
 - Mark follow-ups as contacted
 - Responsive desktop and mobile layout
 
+## Automated browser QA
+
+The Playwright suite runs desktop Chromium and an iPhone-sized Chromium context through GitHub Actions. It checks enquiry creation, trial/enquiry linking, tutor reassignment, status transitions, filters, form validation, follow-up actions and mobile navigation.
+
+Run locally with Node.js and Python installed:
+
+```bash
+npm install
+npx playwright install chromium
+npm run test:qa
+```
+
+GitHub Actions uploads the HTML report, screenshots, traces and videos when available as a workflow artifact.
+
 ## Files
 
 - `index.html` — application structure
@@ -30,7 +44,7 @@ No build tools or dependencies are required.
 
 ## Scope and limitations
 
-This v0.1 prototype stores state in browser memory only. Changes reset when the page is refreshed. It has no authentication, database, email/WhatsApp integration, calendar sync or production security controls. It is for workflow discussion and discovery, not live operations.
+This v0.1 prototype saves changes in this browser only (localStorage). Nothing syncs between devices. It has no authentication, database, email/WhatsApp integration, calendar sync or production security controls. It is for workflow discussion and discovery, not live operations.
 
 ## Next step
 
