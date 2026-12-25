@@ -44,7 +44,7 @@ GitHub Actions uploads the HTML report, screenshots, traces and videos when avai
 
 ## Scope and limitations
 
-This v0.1 prototype stores state in browser memory only. Changes reset when the page is refreshed. It has no authentication, database, email/WhatsApp integration, calendar sync or production security controls. It is for workflow discussion and discovery, not live operations.
+This v0.1 prototype saves changes in this browser only (localStorage). Nothing syncs between devices. It has no authentication, database, email/WhatsApp integration, calendar sync or production security controls. It is for workflow discussion and discovery, not live operations.
 
 ## Next step
 

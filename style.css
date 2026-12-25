@@ -59,3 +59,13 @@
     overflow-x: auto !important;
   }
 }
+
+/* Phone: keep the nav bar short on sparse pages; show enquiries as cards so Status and Match tutor stay visible */
+@media (max-width: 600px) {
+  .app { grid-template-rows: auto 1fr; align-content: start; }
+  #enquiries table { min-width: 0; }
+  #enquiries thead { display: none; }
+  #enquiries tbody, #enquiries tr, #enquiries td { display: block; width: 100%; }
+  #enquiries tr { padding: 10px 0; border-bottom: 1px solid #e7ebf0; }
+  #enquiries td { border: 0; padding: 3px 0; }
+}
