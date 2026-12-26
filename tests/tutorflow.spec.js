@@ -203,3 +203,57 @@ test('failed localStorage writes roll back follow-up completion', async ({ page 
   await expect(page.locator('#toast')).toContainText('Could not save in this browser');
   await expect(page.locator('#followup-cards')).toContainText('James Wilson');
 });
+
+
+test('malformed saved records are rejected without crashing the app', async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem('tutorflow-demo-state-v1', JSON.stringify({
+      version: 1,
+      enquiries: [null],
+      trials: []
+    }));
+  });
+  await page.reload();
+  await expect(page.getByRole('heading', { name: 'Overview' })).toBeVisible();
+  await expect(page.locator('#stats')).toContainText('2');
+  await page.getByRole('button', { name: 'Enquiries' }).click();
+  await expect(page.locator('#enquiry-rows')).toContainText('Olivia Bennett');
+});
+
+test('adding an enquiry works when saved enquiry and trial arrays are empty', async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem('tutorflow-demo-state-v1', JSON.stringify({
+      version: 1,
+      enquiries: [],
+      trials: []
+    }));
+  });
+  await page.reload();
+  await expect(page.getByRole('heading', { name: 'Overview' })).toBeVisible();
+  await page.getByRole('button', { name: 'Enquiries' }).click();
+  await page.getByRole('button', { name: 'Add enquiry' }).click();
+  const dialog = page.getByRole('dialog');
+  await dialog.getByLabel('Parent name').fill('Empty State Parent');
+  await dialog.getByLabel('Student name').fill('Empty State Student');
+  await dialog.getByLabel('Preferred time').fill('Monday after 4pm');
+  await dialog.getByRole('button', { name: 'Add enquiry' }).click();
+
+  await expect(dialog).not.toBeVisible();
+  await expect(page.locator('#enquiry-rows')).toContainText('Empty State Parent');
+  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('tutorflow-demo-state-v1')));
+  expect(saved.enquiries).toHaveLength(1);
+  expect(saved.enquiries[0].id).toBe(1);
+});
+
+test('unavailable localStorage reads fall back to sample data without crashing', async ({ page }) => {
+  await page.addInitScript(() => {
+    Storage.prototype.getItem = function () {
+      throw new DOMException('Storage unavailable', 'SecurityError');
+    };
+  });
+  await page.reload();
+  await expect(page.getByRole('heading', { name: 'Overview' })).toBeVisible();
+  await expect(page.locator('#stats')).toContainText('2');
+  await page.getByRole('button', { name: 'Enquiries' }).click();
+  await expect(page.locator('#enquiry-rows')).toContainText('Olivia Bennett');
+});
