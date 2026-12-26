@@ -19,15 +19,44 @@ const trials=[
 
 // Demo persistence is local to this browser and device; this is not cloud sync.
 const STORAGE_KEY="tutorflow-demo-state-v1";
+function isValidEnquiry(e){
+ return e&&typeof e==="object"&&!Array.isArray(e)&&Number.isSafeInteger(e.id)&&e.id>0&&
+  ["parent","student","subject","level","time","note"].every(key=>typeof e[key]==="string")&&
+  ["New","Matching","Trial booked","Follow-up","Enrolled"].includes(e.status)&&
+  typeof e.follow==="boolean"&&
+  (e.tutor===undefined||typeof e.tutor==="string");
+}
+function isValidTrial(t,enquiryIds){
+ return t&&typeof t==="object"&&!Array.isArray(t)&&Number.isSafeInteger(t.id)&&t.id>0&&
+  (t.enquiryId===null||(Number.isSafeInteger(t.enquiryId)&&enquiryIds.has(t.enquiryId)))&&
+  ["student","parent","subject","tutor","date","time"].every(key=>typeof t[key]==="string")&&
+  ["Awaiting confirmation","Confirmed","Completed"].includes(t.status);
+}
+function isValidSavedState(saved){
+ if(!saved||saved.version!==1||!Array.isArray(saved.enquiries)||!Array.isArray(saved.trials))return false;
+ const enquiryIds=new Set();
+ for(const enquiry of saved.enquiries){
+  if(!isValidEnquiry(enquiry)||enquiryIds.has(enquiry.id))return false;
+  enquiryIds.add(enquiry.id);
+ }
+ const trialIds=new Set();
+ for(const trial of saved.trials){
+  if(!isValidTrial(trial,enquiryIds)||trialIds.has(trial.id))return false;
+  trialIds.add(trial.id);
+ }
+ return true;
+}
 function restoreDemoState(){
  try{
   const raw=localStorage.getItem(STORAGE_KEY);
   if(!raw)return;
   const saved=JSON.parse(raw);
-  if(saved&&saved.version===1&&Array.isArray(saved.enquiries)&&Array.isArray(saved.trials)){
-   enquiries.splice(0,enquiries.length,...saved.enquiries);
-   trials.splice(0,trials.length,...saved.trials);
+  if(!isValidSavedState(saved)){
+   console.warn("TutorFlow saved data is invalid; using sample data.");
+   return;
   }
+  enquiries.splice(0,enquiries.length,...saved.enquiries);
+  trials.splice(0,trials.length,...saved.trials);
  }catch(error){
   console.warn("TutorFlow saved data could not be restored; using sample data.",error);
  }
@@ -43,6 +72,7 @@ function persistDemoState(){
  }
 }
 restoreDemoState();
+let nextEnquiryId=Math.max(0,...enquiries.map(e=>e.id))+1;
 let nextTrialId=Math.max(0,...trials.map(t=>t.id))+1;
 let toastTimer=null;
 const $=id=>document.getElementById(id);
@@ -113,7 +143,7 @@ $("enquiry-form").addEventListener("submit",event=>{
  event.preventDefault();const form=event.currentTarget,data=Object.fromEntries(new FormData(form));
  const requiredFields=["parent","student","time"],blank=requiredFields.find(key=>!String(data[key]||"").trim());
  if(blank){const field=form.elements.namedItem(blank);field.setCustomValidity("Please enter a value without only spaces.");field.reportValidity();field.addEventListener("input",()=>field.setCustomValidity(""),{once:true});return}
- const newEnquiry={id:Math.max(...enquiries.map(e=>e.id))+1,parent:data.parent.trim(),student:data.student.trim(),subject:data.subject,level:data.level,time:data.time.trim(),status:"New",note:data.note.trim()||"New enquiry received",follow:false};
+ const newEnquiry={id:nextEnquiryId++,parent:data.parent.trim(),student:data.student.trim(),subject:data.subject,level:data.level,time:data.time.trim(),status:"New",note:data.note.trim()||"New enquiry received",follow:false};
  enquiries.unshift(newEnquiry);
  if(!persistDemoState()){enquiries.splice(enquiries.indexOf(newEnquiry),1);renderAll();return}
  form.reset();$("new-enquiry").close();showPage("enquiries");toast("Sample enquiry added.")
